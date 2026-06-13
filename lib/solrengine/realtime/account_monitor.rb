@@ -5,7 +5,8 @@ require "websocket-client-simple"
 module Solrengine
   module Realtime
     # Subscribes to Solana WebSocket RPC for real-time account changes.
-    # When an account changes, calls Solrengine::Realtime.on_account_change.
+    # When an account changes, dispatches to all registered subscribers
+    # via Solrengine::Realtime.dispatch.
     class AccountMonitor
       SOLANA_ADDRESS_REGEX = /\A[1-9A-HJ-NP-Za-km-z]{32,44}\z/
       RECONNECT_DELAY = 5
@@ -136,7 +137,7 @@ module Solrengine
             sleep BROADCAST_DELAY
             @mutex.synchronize { @account_changed = false }
             begin
-              Solrengine::Realtime.on_account_change.call(@wallet_address)
+              Solrengine::Realtime.dispatch(@wallet_address)
             rescue => e
               logger.error("[SolanaWS] Callback error: #{e.message}")
             end
